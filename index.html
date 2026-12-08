@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mundo Shinobi</title>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #111;
+        color: white;
+      }
+
+      header {
+        width: 100%;
+        background-color: #151515;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+      }
+      nav {
+        max-width: 1200px;
+        margin: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 30px;
+      }
+      .logo {
+        font-size: 25px;
+        font-weight: bold;
+        color: #ff6b00;
+      }
+      nav ul {
+        list-style: none;
+        display: flex;
+        gap: 30px;
+      }
+      nav ul li a {
+        text-decoration: none;
+        color: white;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+      nav ul li a:hover {
+        color: #ff6b00;
+      }
+
+      section {
+        min-height: 100vh;
+        padding: 100px 8% 70px;
+      }
+      .titulo-seccion {
+        text-align: center;
+        font-size: 40px;
+        margin-bottom: 50px;
+        color: #ff6b00;
+      }
+
+      #inicio {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.75)),
+          url("imagenes/fondo-naruto.jpg");
+        background-size: cover;
+        background-position: center;
+      }
+      .inicio-contenido {
+        max-width: 1100px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 50px;
+      }
+      .texto-naruto {
+        width: 50%;
+      }
+      .texto-naruto h1 {
+        font-size: 60px;
+        color: #ff6b00;
+        margin-bottom: 20px;
+      }
+      .texto-naruto h2 {
+        font-size: 30px;
+        margin-bottom: 20px;
+      }
+      .texto-naruto p {
+        font-size: 18px;
+        line-height: 1.7;
+        color: #ddd;
+      }
+      .boton {
+        display: inline-block;
+        margin-top: 30px;
+        padding: 13px 25px;
+        background-color: #ff6b00;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+      .boton:hover {
+        background-color: #e85f00;
+        transform: scale(1.05);
+      }
+
+      /* IMAGENES GIRATORIAS */
+      .contenedor-rotacion {
+        width: 380px;
+        height: 450px;
+        perspective: 1000px;
+      }
+      .tarjeta-rotatoria {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        animation: rotar 12s infinite linear;
+      }
+      .cara {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 0 30px rgba(255, 107, 0, 0.5);
+      }
+      .cara img {
+        width: 75%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        margin: auto;
+      }
+      .cara1 {
+        transform: rotateY(0deg);
+      }
+      .cara2 {
+        transform: rotateY(120deg);
+      }
+      .cara3 {
+        transform: rotateY(240deg);
+      }
+      @keyframes rotar {
+        0% {
+          transform: rotateY(0deg);
+        }
+        33% {
+          transform: rotateY(120deg);
+        }
+        66% {
+          transform: rotateY(240deg);
+        }
+        100% {
+          transform: rotateY(360deg);
+        }
+      }
+
+      #personajes {
+        background-color: #1b1b1b;
+      }
+      .contenedor-personajes {
+        max-width: 1200px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 25px;
+      }
+      .personaje {
+        position: relative;
+        aspect-ratio: 3 / 4;
+        height: auto;
+        border-radius: 15px;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #222;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+      }
+      .personaje img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.5s;
+      }
+      .personaje:hover img {
+        transform: scale(1.1);
+      }
+      .informacion {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px 20px;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.95));
+      }
+
+      .informacion h3 {
+        font-size: clamp(18px, 2.4vw, 25px);
+        line-height: 1.25;
+        color: #ff6b00;
+        margin: 0;
+        overflow-wrap: break-word;
+      }
+
+      .informacion p {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #eee;
+        overflow-wrap: break-word;
+        max-height: 0;
+        opacity: 0;
+        margin-top: 0;
+        overflow: hidden;
+        transition:
+          max-height 0.4s ease,
+          opacity 0.3s ease,
+          margin-top 0.3s ease;
+      }
+      .personaje:hover .informacion p,
+      .personaje:focus-within .informacion p {
+        max-height: 160px;
+        opacity: 1;
+        margin-top: 8px;
+      }
+
+      #mapa {
+        background-color: #111;
+      }
+      .contenedor-mapa {
+        max-width: 1100px;
+        margin: auto;
+        text-align: center;
+      }
+      .contenedor-mapa > p {
+        font-size: 18px;
+        color: #ccc;
+        margin-bottom: 30px;
+      }
+
+      .mapa {
+        position: relative;
+        width: 100%;
+        height: 600px;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 0 25px rgba(255, 107, 0, 0.3);
+        background-color: #181818;
+      }
+      .mapa canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .mapa-estado {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(17, 17, 17, 0.9);
+        color: #ff6b00;
+        font-weight: bold;
+        padding: 20px;
+        text-align: center;
+        z-index: 3;
+      }
+      .mapa-estado.oculto {
+        display: none;
+      }
+      .mapa-estado.error {
+        color: #ff5252;
+      }
+
+      .panel-parada {
+        position: absolute;
+        left: 20px;
+        bottom: 20px;
+        max-width: 380px;
+        text-align: left;
+        background: rgba(15, 15, 15, 0.88);
+        border-left: 4px solid #ff6b00;
+        border-radius: 10px;
+        padding: 16px 20px;
+        z-index: 2;
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.5s,
+          transform 0.5s;
+        pointer-events: none;
+      }
+      .panel-parada.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .panel-parada small {
+        color: #aaa;
+        font-size: 12px;
+      }
+      .panel-parada h3 {
+        color: #ff6b00;
+        font-size: 22px;
+        margin: 4px 0 8px;
+      }
+      .panel-parada p {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #eee;
+      }
+
+      .controles-visita {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .controles-visita button {
+        padding: 11px 20px;
+        border: 2px solid #ff6b00;
+        background: transparent;
+        color: white;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .controles-visita button:hover:not(:disabled) {
+        background: #ff6b00;
+      }
+      .controles-visita button.principal {
+        background: #ff6b00;
+      }
+      .controles-visita button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .controles-visita label {
+        color: #ccc;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      footer {
+        background-color: #080808;
+        text-align: center;
+        padding: 35px 20px;
+        border-top: 2px solid #ff6b00;
+      }
+      footer h3 {
+        color: #ff6b00;
+        margin-bottom: 10px;
+      }
+      footer p {
+        color: #aaa;
+        font-size: 14px;
+      }
+
+      @media (max-width: 1024px) {
+        .contenedor-personajes {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 900px) {
+        .inicio-contenido {
+          flex-direction: column;
+          text-align: center;
+        }
+        .texto-naruto {
+          width: 100%;
+        }
+        .contenedor-personajes {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 480px) {
+        .contenedor-personajes {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 600px) {
+        nav {
+          flex-direction: column;
+          gap: 15px;
+        }
+        nav ul {
+          gap: 15px;
+        }
+        section {
+          padding: 90px 6% 60px;
+        }
+        .texto-naruto h1 {
+          font-size: 40px;
+        }
+        .contenedor-rotacion {
+          width: 280px;
+          height: 350px;
+        }
+        .mapa {
+          height: 380px;
+        }
+        .panel-parada {
+          left: 10px;
+          right: 10px;
+          bottom: 10px;
+          max-width: none;
+          padding: 12px 14px;
+        }
+        .panel-parada h3 {
+          font-size: 18px;
+        }
+        .controles-visita button {
+          padding: 9px 12px;
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <nav>
+        <div class="logo">MUNDO SHINOBI</div>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#personajes">Personajes</a></li>
+          <li><a href="#mapa">Mapa Shinobi</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <section id="inicio">
+      <div class="inicio-contenido">
+        <div class="texto-naruto">
+          <h1>Naruto Uzumaki</h1>
+          <h2>El camino del ninja</h2>
+          <p>
+            Naruto Uzumaki es un joven ninja de la Aldea Oculta de la Hoja que
+            sueña con convertirse en Hokage. A pesar de las dificultades que
+            enfrenta desde su infancia, nunca abandona sus sueños y continúa
+            esforzándose para proteger a sus amigos y a su aldea.
+          </p>
+          <a href="#personajes" class="boton"> Conocer personajes </a>
+        </div>
+
+        <div class="contenedor-rotacion">
+          <div class="tarjeta-rotatoria">
+            <div class="cara cara1">
+              <img
+                src="https://static.wikia.nocookie.net/featteca/images/e/e7/Naruto_Ni%C3%B1o.png/revision/latest?cb=20221012224540&path-prefix=es"
+                alt="Naruto"
+              />
+            </div>
+            <div class="cara cara2">
+              <img
+                src="https://static.wikia.nocookie.net/liberproeliis/images/2/21/Naruto_sage_mode_render.png/revision/latest?cb=20200112003724&path-prefix=pt-br"
+                alt="Naruto modo Sabio"
+              />
+            </div>
+            <div class="cara cara3">
+              <img
+                src="https://i.pinimg.com/1200x/c5/3c/95/c53c95140f79addb6651ad630940e1a7.jpg"
+                alt="Naruto Hokage"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="personajes">
+      <h2 class="titulo-seccion">Personajes principales</h2>
+
+      <div class="contenedor-personajes">
+        <div class="personaje" tabindex="0">
+          <img
+            src="https://i.pinimg.com/736x/16/e8/04/16e804805468cc921e090e863167b98c.jpg"
+            alt="Naruto Uzumaki"
+          />
+          <div class="informacion">
+            <h3>Naruto Uzumaki</h3>
+            <p>
+              Ninja de la Aldea de la Hoja y protagonista de la historia. Su
+              sueño es convertirse en Hokage.
+            </p>
+          </div>
+        </div>
+
+        <div class="personaje" tabindex="0">
+          <img
+            src="https://i.pinimg.com/736x/cf/05/14/cf0514d7aaa81aade171df8d0b324b06.jpg"
+            alt="Sasuke Uchiha"
+          />
+          <div class="informacion">
+            <h3>Sasuke Uchiha</h3>
+            <p>
+              Miembro del clan Uchiha. Es uno de los personajes más importantes
+              y compañero de Naruto durante gran parte de la historia.
+            </p>
+          </div>
+        </div>
+
+        <div class="personaje" tabindex="0">
+          <img
+            src="https://i.pinimg.com/736x/38/5b/51/385b51d7103273ca860606635764dc90.jpg"
+            alt="Sakura Haruno"
+          />
+          <div class="informacion">
+            <h3>Sakura Haruno</h3>
+            <p>
+              Ninja médica de la Aldea de la Hoja. Forma parte del equipo de
+              Naruto y desarrolla grandes habilidades.
+            </p>
+          </div>
+        </div>
+
+        <div class="personaje" tabindex="0">
+          <img
+            src="https://i.pinimg.com/1200x/09/6d/44/096d4452793cf8a550166371a9affe91.jpg"
+            alt="Kakashi Hatake"
+          />
+          <div class="informacion">
+            <h3>Kakashi Hatake</h3>
+            <p>
+              Jōnin de la Aldea de la Hoja y líder del Equipo 7. Es conocido por
+              su experiencia y por el Sharingan.
+            </p>
+          </div>
+        </div>
+
+        <div class="personaje" tabindex="0">
+          <img
+            src="https://i.pinimg.com/736x/e9/f0/e7/e9f0e750804829ff91f93f37394337c0.jpg"
+            alt="Itachi Uchiha"
+          />
+          <div class="informacion">
+            <h3>Itachi Uchiha</h3>
+            <p>
+              Ninja perteneciente al clan Uchiha. Su historia está relacionada
+              directamente con Sasuke.
+            </p>
+          </div>
+        </div>
+
+        <div class="personaje" tabindex="0">
+          <img
+            src="https://i.pinimg.com/1200x/2f/6e/14/2f6e148ce8e29ff297d9231e51462d22.jpg"
+            alt="Gaara"
+          />
+          <div class="informacion">
+            <h3>Gaara</h3>
+            <p>
+              Ninja de Sunagakure y antiguo jinchūriki de Shukaku. Con el tiempo
+              se convierte en Kazekage.
+            </p>
+          </div>
+        </div>
+
+        <div class="personaje" tabindex="0">
+          <img
+            src="https://i.pinimg.com/736x/69/e4/06/69e4066ff02137b9efa356d5ec89bafd.jpg"
+            alt="Jiraiya"
+          />
+          <div class="informacion">
+            <h3>Jiraiya</h3>
+            <p>
+              Uno de los legendarios Sannin. Fue maestro de Naruto y tuvo un
+              papel importante en su entrenamiento.
+            </p>
+          </div>
+        </div>
+
+        <div class="personaje" tabindex="0">
+          <img
+            src="https://i.pinimg.com/1200x/0a/be/91/0abe915910a8c5ed850b6ed606e044e9.jpg"
+            alt="Minato Namikaze"
+          />
+          <div class="informacion">
+            <h3>Minato</h3>
+            <p>
+              Legendario líder de Konoha y maestro de Kakashi. Destacó por su
+              velocidad inigualable en combate antes de morir heroicamente para
+              sellar al Zorro de Nueve Colas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mapa">
+      <h2 class="titulo-seccion">Konohagakure</h2>
+
+      <div class="contenedor-mapa">
+        <p>
+          Recorre la Aldea Oculta de la Hoja junto a Naruto y descubre sus
+          lugares más emblemáticos.
+        </p>
+
+        <div class="mapa" id="visor">
+          <div class="mapa-estado" id="estado">Cargando mapa... 0%</div>
+          <div class="panel-parada" id="panel">
+            <small id="progreso"></small>
+            <h3 id="pNombre"></h3>
+            <p id="pDesc"></p>
+          </div>
+        </div>
+
+        <div class="controles-visita">
+          <button id="btnIniciar" class="principal" disabled>
+            Iniciar visita
+          </button>
+          <button id="btnAnterior" disabled>Anterior</button>
+          <button id="btnSiguiente" disabled>Siguiente</button>
+          <button id="btnPausar" disabled>Pausar</button>
+          <button id="btnSalir" disabled>Salir</button>
+          <label><input type="checkbox" id="chkAuto" /> Automático (3 s)</label>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <h3>Mundo Shinobi</h3>
+      <p>Página web temática dedicada al universo de Naruto.</p>
+      <p>© 2026</p>
+    </footer>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+      /* =====================  CONFIGURACIÓN  ===================== */
+      const RUTA_MAPA = "scene.glb";
+      const RUTA_NARUTO = "naruto_running.glb";
+      const ESCALA_NARUTO = 0.01; //  cambia de tamaño.
+      const VELOCIDAD = 0.08; // Velocidad de Naruto (fracción del tamaño del mapa por segundo)
+      const ROTACION_OFFSET = 0; // Si Naruto corre "de espaldas", prueba Math.PI
+      const DEBUG_RUTA = false;
+      const MIRAR_CAMARA = true;
+      const SEGUNDOS_AUTO = 3;
+
+      const C = { x: 0.04, y: 0.05, z: 0.07 }; // offset de cámara común (fracción del mapa)
+      const paradas = [
+        {
+          nombre: "Entrada de la Aldea Konoha",
+          descripcion:
+            "La enorme entrada fortificada con dos grandes portones de madera y el ideograma Mon (puerta). Es el punto de control obligatorio para los ninjas que salen o regresan de sus misiones.",
+          fx: 0.52,
+          fz: 0.95, // destino: el portón
+          cam: C,
+        },
+        {
+          nombre: "Calles Principales",
+          descripcion:
+            "El corazón urbano donde viven los civiles y ninjas. Aquí se encuentran las zonas residenciales de los clanes, tiendas de armas y el icónico puesto de fideos Ichiraku Ramen.",
+          fx: 0.52,
+          fz: 0.53,
+          bajoTecho: true,
+          ruta: [
+            { fx: 0.51, fz: 0.71 },
+            { fx: 0.5, fz: 0.63, y: -0.835, bajoTecho: false },
+          ],
+          cam: C,
+        },
+        {
+          nombre: "Campos de Entrenamiento",
+          descripcion:
+            "Grandes terrenos abiertos en la zona baja de la aldea destinados a las prácticas de combate y táctica ninja.",
+          fx: 0.19,
+          fz: 0.77,
+          ruta: [
+            { fx: 0.51, fz: 0.71 },
+            { fx: 0.32, fz: 0.72 },
+          ],
+          cam: C,
+        },
+        {
+          nombre: "Academia Ninja",
+          descripcion:
+            "El complejo escolar militar donde se educan los futuros Genin. Se ubica en una posición intermedia, sirviendo de transición hacia el complejo gubernamental.",
+          fx: 0.39,
+          fz: 0.49,
+          ruta: [
+            { fx: 0.32, fz: 0.72 },
+            { fx: 0.51, fz: 0.71 },
+            { fx: 0.5, fz: 0.51 },
+          ],
+          cam: C,
+        },
+        {
+          nombre: "Oficina del Hokage",
+          descripcion:
+            "El gran edificio circular de color rojo situado en la base de la montaña. Funciona como la sede del poder político y militar, donde el líder gestiona las misiones y toma las decisiones clave.",
+          fx: 0.52,
+          fz: 0.39,
+          bajoTecho: true,
+          ruta: [{ fx: 0.51, fz: 0.49 }],
+          cam: C,
+        },
+        {
+          nombre: "Roca de los Hokage",
+          descripcion:
+            "El imponente acantilado de piedra que corona toda la aldea. En él están esculpidos los rostros de los líderes históricos de Konoha, vigilando la comunidad desde lo más alto.",
+          fx: 0.53,
+          fz: 0.16,
+          ruta: [
+            { fx: 0.58, fz: 0.36 },
+            { fx: 0.64, fz: 0.27 },
+          ],
+          cam: C,
+        },
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const visor = $("visor"),
+        estado = $("estado"),
+        panel = $("panel");
+      const btn = {
+        ini: $("btnIniciar"),
+        ant: $("btnAnterior"),
+        sig: $("btnSiguiente"),
+        pau: $("btnPausar"),
+        sal: $("btnSalir"),
+      };
+
+      const escena = new THREE.Scene();
+      escena.background = new THREE.Color(0x181818);
+      const camara = new THREE.PerspectiveCamera(50, 1, 0.01, 10000);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      visor.prepend(renderer.domElement);
+
+      escena.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.6));
+      const sol = new THREE.DirectionalLight(0xffffff, 2);
+      sol.position.set(1, 2, 1);
+      escena.add(sol);
+
+      const controles = new OrbitControls(camara, renderer.domElement);
+      controles.enableDamping = true;
+      controles.zoomSpeed = 3;
+
+      function redimensionar() {
+        const w = visor.clientWidth,
+          h = visor.clientHeight;
+        renderer.setSize(w, h);
+        camara.aspect = w / h;
+        camara.updateProjectionMatrix();
+      }
+      new ResizeObserver(redimensionar).observe(visor);
+      redimensionar();
+
+      /* =====================  ESTADO GLOBAL  ===================== */
+      let mapa,
+        naruto,
+        mixer,
+        accCorrer,
+        accIdle,
+        tamMapa = 1,
+        cajaMapa;
+      let vistaInicial = {
+        pos: new THREE.Vector3(),
+        target: new THREE.Vector3(),
+      };
+      let indice = -1,
+        moviendo = false,
+        pausado = false,
+        enVisita = false;
+      let caminoActual = [],
+        modosActual = [false], // reconoce bajotecho
+        tramo = 0;
+      let alturaOrigenTramo = 0,
+        alturaDestinoTramo = 0,
+        distanciaTramoTotal = 1;
+      let yBase = 0,
+        seguir = 0,
+        temporizadorAuto = 0,
+        altoBalanceo = 0,
+        tiempo = 0;
+      const reloj = new THREE.Clock();
+      const rayo = new THREE.Raycaster();
+
+      function alturaEn(x, z) {
+        rayo.set(
+          new THREE.Vector3(x, cajaMapa.max.y + tamMapa, z),
+          new THREE.Vector3(0, -1, 0),
+        );
+        const hit = rayo.intersectObject(mapa, true)[0];
+        return hit ? hit.point.y : cajaMapa.min.y;
+      }
+
+      const ALTURA_PASO_MAX = 0.12; // "escalón" máximo por frame (fracción del mapa) para el método reactivo, usado solo en tramos "bajoTecho"
+      const PENDIENTE_MAX = 4; // cuántas veces más puede subir/bajar que lo que avanzó ese instante (más alto = sigue pendientes más pronunciadas)
+      const ALTURA_PASO_MIN = 0.01; // límite mínimo (fracción del mapa), para cuando Naruto está casi quieto // "escalón" máximo que puede subir/bajar por frame (fracción del mapa). Súbelo si una subida legítima queda cortada
+      function alturaSuelo(x, z, yRef, limite) {
+        rayo.set(
+          new THREE.Vector3(x, cajaMapa.max.y + tamMapa, z),
+          new THREE.Vector3(0, -1, 0),
+        );
+        const hits = rayo.intersectObject(mapa, true);
+        if (!hits.length) return yRef;
+        let mejor = null,
+          menorDif = Infinity;
+        for (const h of hits) {
+          const dif = Math.abs(h.point.y - yRef);
+          if (dif <= limite && dif < menorDif) {
+            menorDif = dif;
+            mejor = h.point.y;
+          }
+        }
+        return mejor !== null ? mejor : yRef;
+      }
+
+      function alturaCercana(x, z, referencia) {
+        rayo.set(
+          new THREE.Vector3(x, cajaMapa.max.y + tamMapa, z),
+          new THREE.Vector3(0, -1, 0),
+        );
+        const hits = rayo.intersectObject(mapa, true);
+        if (!hits.length) return cajaMapa.min.y;
+        let mejor = hits[0].point.y,
+          menorDif = Math.abs(hits[0].point.y - referencia);
+        for (const h of hits) {
+          const dif = Math.abs(h.point.y - referencia);
+          if (dif < menorDif) {
+            menorDif = dif;
+            mejor = h.point.y;
+          }
+        }
+        return mejor;
+      }
+
+      /* =====================  CARGA DE MODELOS  ===================== */
+      const administrador = new THREE.LoadingManager();
+      administrador.onProgress = (_u, cargados, total) => {
+        estado.textContent = `Cargando modelos... (${cargados}/${total})`;
+      };
+      const cargador = new GLTFLoader(administrador);
+      const cargar = (ruta) =>
+        new Promise((ok, fallo) =>
+          cargador.load(
+            ruta,
+            ok,
+            (e) => {
+              if (e.lengthComputable)
+                estado.textContent = `Cargando ${ruta}... ${Math.round((e.loaded / e.total) * 100)}%`;
+            },
+            () =>
+              fallo(
+                new Error(
+                  `No se pudo cargar "${new URL(ruta, location.href).href}"`,
+                ),
+              ),
+          ),
+        );
+
+      Promise.all([cargar(RUTA_MAPA), cargar(RUTA_NARUTO)])
+        .then(([gMapa, gNaruto]) => iniciar(gMapa, gNaruto))
+        .catch((err) => {
+          estado.classList.add("error");
+          const pista =
+            location.protocol === "file:"
+              ? "Abriste el HTML con doble clic (file://). Los navegadores bloquean los .glb así: usa un servidor local (Live Server)."
+              : "Revisa que el archivo esté en esa ruta exacta, con ese nombre y extensión (.glb).";
+          estado.textContent = `Error: ${err.message}. ${pista}`;
+          console.error(err);
+        });
+
+      function iniciar(gMapa, gNaruto) {
+        /* Mapa */
+        mapa = gMapa.scene;
+        escena.add(mapa);
+        cajaMapa = new THREE.Box3().setFromObject(mapa);
+        const tam = cajaMapa.getSize(new THREE.Vector3());
+        const centro = cajaMapa.getCenter(new THREE.Vector3());
+        tamMapa = Math.max(tam.x, tam.z);
+
+        /* Cámara general */
+        vistaInicial.target.copy(centro);
+        vistaInicial.pos.set(
+          centro.x,
+          centro.y + tamMapa * 0.7,
+          centro.z + tamMapa * 0.8,
+        );
+        camara.position.copy(vistaInicial.pos);
+        controles.target.copy(vistaInicial.target);
+        camara.near = tamMapa / 1000;
+        camara.far = tamMapa * 20;
+        camara.updateProjectionMatrix();
+
+        /* Posiciones reales de las paradas */
+        paradas.forEach((p, k) => {
+          if (!p.pos) {
+            const x = cajaMapa.min.x + p.fx * tam.x,
+              z = cajaMapa.min.z + p.fz * tam.z;
+            p.pos = { x, y: alturaEn(x, z), z };
+          }
+          p.vec = new THREE.Vector3(p.pos.x, p.pos.y, p.pos.z);
+          /* Reconoce los puntos de paso intermedios (ruta) */
+          const alturaAnterior =
+            k > 0 ? paradas[k - 1].vec.y : alturaEn(p.pos.x, p.pos.z);
+          const referencia = (alturaAnterior + p.pos.y) / 2;
+          /* Modo (bajoTecho) de cada tramo: modos[j] es el del tramo j (0 = de la parada anterior al primer
+             punto, ..., último = hasta el destino). Un punto con bajoTecho definido cambia el modo de ahí en adelante. */
+          let modo = !!p.bajoTecho;
+          p.modos = [modo];
+          (p.ruta || []).forEach((r) => {
+            if (r.bajoTecho !== undefined) modo = !!r.bajoTecho;
+            p.modos.push(modo);
+          });
+          p.puntos = (p.ruta || []).map((r) => {
+            const x = cajaMapa.min.x + r.fx * tam.x,
+              z = cajaMapa.min.z + r.fz * tam.z;
+            const y =
+              r.y !== undefined
+                ? r.y // altura exacta grabada con el clic (coordenada real del mundo)
+                : alturaCercana(x, z, referencia); // sin "y": se estima (rutas viejas)
+            return new THREE.Vector3(x, y, z);
+          });
+        });
+
+        /* Modo revisión: línea y esferas del mismo color por cada tramo (visibles a través de las paredes) */
+        if (DEBUG_RUTA) {
+          const colores = [
+            0xff3030, 0x30ff30, 0x3090ff, 0xffff30, 0xff30ff, 0x30ffff,
+          ];
+          paradas.forEach((p, k) => {
+            if (k === 0) return;
+            const col = colores[k % colores.length];
+            const pts = [paradas[k - 1].vec, ...p.puntos, p.vec].map(
+              (v) =>
+                new THREE.Vector3(
+                  v.x,
+                  alturaEn(v.x, v.z) + tamMapa * 0.003,
+                  v.z,
+                ),
+            );
+            const linea = new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints(pts),
+              new THREE.LineBasicMaterial({ color: col, depthTest: false }),
+            );
+            linea.renderOrder = 999;
+            escena.add(linea);
+            pts.forEach((v) => {
+              const bola = new THREE.Mesh(
+                new THREE.SphereGeometry(tamMapa * 0.004, 8, 8),
+                new THREE.MeshBasicMaterial({ color: col, depthTest: false }),
+              );
+              bola.position.copy(v);
+              bola.renderOrder = 999;
+              escena.add(bola);
+            });
+          });
+        }
+
+        /* Naruto escalando */
+        naruto = gNaruto.scene;
+        const cajaN = new THREE.Box3().setFromObject(naruto);
+        const alto = cajaN.getSize(new THREE.Vector3()).y || 1;
+        naruto.scale.setScalar((tamMapa * 0.03 * ESCALA_NARUTO) / alto);
+        altoBalanceo = tamMapa * 0.004;
+        escena.add(naruto);
+
+        /* Animaciones: si no hay, se usará un balanceo vertical */
+        if (gNaruto.animations.length) {
+          mixer = new THREE.AnimationMixer(naruto);
+          const clips = gNaruto.animations;
+          const clipIdle = clips.find((c) => /idle|wait|stand/i.test(c.name));
+          const clipRun =
+            clips.find((c) => /run|corr|walk/i.test(c.name)) || clips[0];
+          accCorrer = mixer.clipAction(clipRun);
+          if (clipIdle && clipIdle !== clipRun)
+            accIdle = mixer.clipAction(clipIdle);
+          accCorrer.play();
+          accCorrer.paused = true; // quieto hasta que empiece a moverse
+        }
+
+        naruto.position.copy(paradas[0].vec);
+        yBase = paradas[0].vec.y;
+        estado.classList.add("oculto");
+        [btn.ini].forEach((b) => (b.disabled = false));
+        animar();
+      }
+
+      function iniciarTramo() {
+        const destino = caminoActual[tramo];
+        alturaOrigenTramo = naruto.position.y;
+        alturaDestinoTramo = destino.y;
+        distanciaTramoTotal =
+          Math.hypot(
+            destino.x - naruto.position.x,
+            destino.z - naruto.position.z,
+          ) || 1;
+      }
+
+      function mostrarPanel(i) {
+        panel.classList.remove("visible");
+        setTimeout(() => {
+          $("progreso").textContent = `Parada ${i + 1} de ${paradas.length}`;
+          $("pNombre").textContent = paradas[i].nombre;
+          $("pDesc").textContent = paradas[i].descripcion;
+          panel.classList.add("visible");
+        }, 300);
+      }
+
+      function actualizarBotones() {
+        btn.ant.disabled = !enVisita || indice <= 0;
+        btn.sig.disabled = !enVisita || indice >= paradas.length - 1;
+        btn.pau.disabled = !enVisita;
+        btn.sal.disabled = !enVisita;
+        btn.ini.disabled = enVisita;
+        btn.pau.textContent = pausado ? "Reanudar" : "Pausar";
+      }
+
+      function irA(i) {
+        if (i < 0 || i >= paradas.length) return;
+        caminoActual =
+          i > indice
+            ? [...paradas[i].puntos, paradas[i].vec]
+            : [...paradas[indice].puntos].reverse().concat(paradas[i].vec);
+        if (i > indice) modosActual = [...paradas[i].modos];
+        else {
+          /* Al volver, se recorre el mismo camino al revés: los modos también van en orden inverso */
+          const m = paradas[indice].modos;
+          modosActual = m.map((_, k) => m[m.length - 1 - k]);
+        }
+        tramo = 0;
+        indice = i;
+        iniciarTramo();
+        console.log(
+          `Yendo a "${paradas[i].nombre}": ${caminoActual.length} punto(s) de camino (${paradas[i].puntos.length} de ruta + destino)`,
+        );
+        moviendo = true;
+        pausado = false;
+        temporizadorAuto = 0;
+        controles.enabled = false;
+        panel.classList.remove("visible");
+        if (accIdle) accIdle.fadeOut(0.3);
+        if (accCorrer) {
+          accCorrer.paused = false;
+          accCorrer.reset().fadeIn(0.3).play();
+        }
+        actualizarBotones();
+      }
+
+      function llegar() {
+        moviendo = false;
+        seguir = 2.5;
+        if (accCorrer) {
+          if (accIdle) {
+            accCorrer.fadeOut(0.3);
+            accIdle.reset().fadeIn(0.3).play();
+          } else accCorrer.paused = true;
+        }
+        mostrarPanel(indice);
+        if ($("chkAuto").checked && indice < paradas.length - 1)
+          temporizadorAuto = SEGUNDOS_AUTO;
+        actualizarBotones();
+      }
+
+      btn.ini.onclick = () => {
+        enVisita = true;
+        naruto.position.copy(paradas[0].vec);
+        yBase = paradas[0].vec.y;
+        indice = 0;
+        moviendo = false;
+        controles.enabled = false;
+        llegar();
+        seguir = 3;
+      };
+      btn.sig.onclick = () => irA(indice + 1);
+      btn.ant.onclick = () => irA(indice - 1);
+      btn.pau.onclick = () => {
+        pausado = !pausado;
+        actualizarBotones();
+      };
+      btn.sal.onclick = () => {
+        enVisita = false;
+        moviendo = false;
+        pausado = false;
+        temporizadorAuto = 0;
+        indice = -1;
+        seguir = 3; // la cámara vuelve a la vista general
+        panel.classList.remove("visible");
+        if (accCorrer) accCorrer.paused = true;
+        actualizarBotones();
+        setTimeout(() => {
+          if (!enVisita) controles.enabled = true;
+        }, 2500);
+      };
+
+      /* =====================  BUCLE DE ANIMACIÓN  ===================== */
+      const suave = (dt, k = 3) => 1 - Math.exp(-k * dt);
+      const destinoPos = new THREE.Vector3(),
+        destinoMira = new THREE.Vector3();
+
+      function animar() {
+        requestAnimationFrame(animar);
+        const dt = Math.min(reloj.getDelta(), 0.1);
+
+        if (!pausado) {
+          tiempo += dt;
+          if (mixer) mixer.update(dt);
+
+          /* Movimiento de Naruto hacia la parada actual */
+          if (moviendo) {
+            const objetivo = caminoActual[tramo];
+            const dx = objetivo.x - naruto.position.x,
+              dz = objetivo.z - naruto.position.z;
+            const dist = Math.hypot(dx, dz);
+            const paso = VELOCIDAD * tamMapa * dt;
+            if (dist <= paso) {
+              yBase = objetivo.y; // altura real ya calculada de este punto (sin adivinar)
+              naruto.position.set(objetivo.x, yBase, objetivo.z);
+              if (tramo < caminoActual.length - 1) {
+                tramo++;
+                iniciarTramo(); // prepara la interpolación del siguiente tramo
+              } else llegar();
+            } else {
+              naruto.position.x += (dx / dist) * paso;
+              naruto.position.z += (dz / dist) * paso;
+              if (modosActual[tramo]) {
+                /*codigo para reconoce que va bajo techo*/
+                const yObj = alturaSuelo(
+                  naruto.position.x,
+                  naruto.position.z,
+                  yBase,
+                  tamMapa * ALTURA_PASO_MAX,
+                );
+                yBase += (yObj - yBase) * suave(dt, 18);
+              } else {
+                const avance = Math.min(
+                  1,
+                  Math.max(0, 1 - dist / distanciaTramoTotal),
+                );
+                yBase =
+                  alturaOrigenTramo +
+                  (alturaDestinoTramo - alturaOrigenTramo) * avance;
+              }
+              naruto.position.y = yBase;
+
+              const ang = Math.atan2(dx, dz) + ROTACION_OFFSET;
+              let dif = ang - naruto.rotation.y;
+              dif = Math.atan2(Math.sin(dif), Math.cos(dif));
+              naruto.rotation.y += dif * suave(dt, 8);
+
+              if (!mixer)
+                naruto.position.y =
+                  yBase + Math.abs(Math.sin(tiempo * 12)) * altoBalanceo;
+            }
+          } else if (temporizadorAuto > 0) {
+            temporizadorAuto -= dt;
+            if (temporizadorAuto <= 0) irA(indice + 1);
+          }
+
+          /* codigo para que cuando naruto se detiene, gire*/
+          if (!moviendo && enVisita && MIRAR_CAMARA) {
+            const angF =
+              Math.atan2(
+                camara.position.x - naruto.position.x,
+                camara.position.z - naruto.position.z,
+              ) + ROTACION_OFFSET;
+            let difF = angF - naruto.rotation.y;
+            difF = Math.atan2(Math.sin(difF), Math.cos(difF));
+            naruto.rotation.y += difF * suave(dt, 5);
+          }
+
+          /* Cámara: sigue a Naruto mientras corre, o vuelve a la vista general al salir */
+          if (moviendo || seguir > 0) {
+            if (!moviendo) seguir -= dt;
+            if (enVisita) {
+              const c = paradas[Math.max(indice, 0)].cam;
+              destinoPos.set(
+                naruto.position.x + c.x * tamMapa,
+                naruto.position.y + c.y * tamMapa,
+                naruto.position.z + c.z * tamMapa,
+              );
+              destinoMira.copy(naruto.position).y += tamMapa * 0.015;
+            } else {
+              destinoPos.copy(vistaInicial.pos);
+              destinoMira.copy(vistaInicial.target);
+            }
+            camara.position.lerp(destinoPos, suave(dt));
+            controles.target.lerp(destinoMira, suave(dt));
+          } else if (enVisita) {
+            controles.enabled = true;
+          }
+        }
+
+        controles.update();
+        renderer.render(escena, camara);
+      }
+
+      let grabando = false,
+        lista = [];
+      addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() !== "g" || e.repeat) return;
+        grabando = !grabando;
+        lista = [];
+        console.log(
+          grabando
+            ? "GRABANDO RUTA: haz clic en los puntos, en orden"
+            : "Grabación detenida",
+        );
+      });
+      let down = null;
+      renderer.domElement.addEventListener(
+        "pointerdown",
+        (e) => (down = [e.clientX, e.clientY]),
+      );
+      renderer.domElement.addEventListener("pointerup", (e) => {
+        if (
+          !down ||
+          !mapa ||
+          Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5
+        )
+          return;
+        const r = renderer.domElement.getBoundingClientRect();
+        const m = new THREE.Vector2(
+          ((e.clientX - r.left) / r.width) * 2 - 1,
+          -((e.clientY - r.top) / r.height) * 2 + 1,
+        );
+        rayo.setFromCamera(m, camara);
+        const hit = rayo.intersectObject(mapa, true)[0];
+        if (!hit) return;
+        const p = hit.point,
+          t = cajaMapa.getSize(new THREE.Vector3());
+        const f = `{ fx: ${((p.x - cajaMapa.min.x) / t.x).toFixed(2)}, fz: ${((p.z - cajaMapa.min.z) / t.z).toFixed(2)}, y: ${p.y.toFixed(3)} },`;
+        if (grabando) {
+          lista.push(f);
+          console.log("ruta: [\n  " + lista.join("\n  ") + "\n],");
+        } else console.log(f);
+      });
+    </script>
+  </body>
+</html>
